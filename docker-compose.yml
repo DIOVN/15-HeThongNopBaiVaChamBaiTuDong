@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: detai15-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-detai15}
+      POSTGRES_USER: ${POSTGRES_USER:-detai15}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-detai15_secret}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-detai15} -d $${POSTGRES_DB:-detai15}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - detai15-network
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: detai15-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - detai15-network
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+
+networks:
+  detai15-network:
+    driver: bridge
