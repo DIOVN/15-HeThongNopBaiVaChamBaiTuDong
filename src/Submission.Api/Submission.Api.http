@@ -1,6 +1,22 @@
-@Submission.Api_HostAddress = http://localhost:5102
+@Submission_Api_HostAddress = http://localhost:5000
 
-GET {{Submission.Api_HostAddress}}/weatherforecast/
+### Danh sách bài tập
+GET {{Submission_Api_HostAddress}}/assignments
 Accept: application/json
 
-###
+### Danh sách sinh viên mẫu
+GET {{Submission_Api_HostAddress}}/students
+Accept: application/json
+
+### Nộp bài cho Bài tập 1 (SV001)
+POST {{Submission_Api_HostAddress}}/assignments/22222222-2222-2222-2222-222222222201/submissions
+Content-Type: application/json
+
+{
+  "studentId": "11111111-1111-1111-1111-111111111101",
+  "content": "RabbitMQ dùng Exchange nhận message rồi định tuyến qua routing key vào queue. Consumer xử lý xong mới gửi manual ack để tránh mất dữ liệu."
+}
+
+### Tra cứu bài nộp theo sinh viên (SV001)
+GET {{Submission_Api_HostAddress}}/students/11111111-1111-1111-1111-111111111101/submissions
+Accept: application/json

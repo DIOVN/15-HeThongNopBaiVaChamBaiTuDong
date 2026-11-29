@@ -2,6 +2,12 @@ using Shared.Contracts.Enums;
 
 namespace Shared.Contracts.Dtos;
 
+public sealed record StudentDto(
+    Guid Id,
+    string StudentCode,
+    string FullName,
+    string Email);
+
 public sealed record AssignmentDto(
     Guid Id,
     string Title,
