@@ -73,6 +73,13 @@ public sealed class SubmissionEndpointsTests
         Assert.NotNull(fetched);
         Assert.Equal(created.Id, fetched.Id);
         Assert.Equal(SubmissionStatus.Submitted, fetched.Status);
+
+        Assert.Single(factory.EventPublisher.PublishedEvents);
+        Assert.True(factory.EventPublisher.PublishedEvents.TryDequeue(out var published));
+        Assert.Equal(created.Id, published.SubmissionId);
+        Assert.Equal(assignment.Id, published.AssignmentId);
+        Assert.Equal(student.Id, published.StudentId);
+        Assert.Equal(request.Content.Trim(), published.Content);
     }
 
     [Fact]
@@ -92,6 +99,7 @@ public sealed class SubmissionEndpointsTests
         var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(factory.JsonOptions);
         Assert.NotNull(problem);
         Assert.True(problem.Errors.ContainsKey(nameof(CreateSubmissionRequest.Content)));
+        Assert.Empty(factory.EventPublisher.PublishedEvents);
     }
 
     [Fact]

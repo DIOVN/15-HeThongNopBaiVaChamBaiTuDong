@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Shared.Contracts.Dtos;
 using Shared.Contracts.Entities;
 using Shared.Contracts.Enums;
+using Shared.Contracts.Events;
 using Shared.Data;
+using Submission.Api.Messaging;
 
 namespace Submission.Api.Services;
 
@@ -28,7 +30,10 @@ public sealed record SubmissionCreateResult(
 /// <summary>
 /// Xử lý nghiệp vụ tra cứu bài tập và tiếp nhận bài nộp của sinh viên.
 /// </summary>
-public sealed class SubmissionService(AppDbContext db) : ISubmissionService
+public sealed class SubmissionService(
+    AppDbContext db,
+    ISubmissionEventPublisher publisher,
+    ILogger<SubmissionService> logger) : ISubmissionService
 {
     private const int MaxContentLength = 20_000;
 
@@ -105,6 +110,21 @@ public sealed class SubmissionService(AppDbContext db) : ISubmissionService
 
         db.Submissions.Add(submission);
         await db.SaveChangesAsync(cancellationToken);
+
+        // Lưu DB thành công trước khi publish để Worker luôn đọc được bản ghi mới nhất.
+        var submittedEvent = new SubmissionSubmittedEvent(
+            submission.Id,
+            submission.AssignmentId,
+            submission.StudentId,
+            submission.Content,
+            submission.SubmittedAt);
+
+        await publisher.PublishSubmissionSubmittedAsync(submittedEvent, cancellationToken);
+
+        logger.LogInformation(
+            "Created submission {SubmissionId} for assignment {AssignmentId} and dispatched grading request.",
+            submission.Id,
+            submission.AssignmentId);
 
         var response = new SubmissionResponse(
             submission.Id,
