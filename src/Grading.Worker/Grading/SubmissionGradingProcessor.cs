@@ -1,3 +1,4 @@
+using Grading.Worker.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Shared.Contracts.Enums;
@@ -23,6 +24,7 @@ public sealed record GradingProcessResult(
 public sealed class SubmissionGradingProcessor(
     AppDbContext db,
     IGradingEngine gradingEngine,
+    IGradedEventPublisher gradedEventPublisher,
     IOptions<GradingOptions> gradingOptions,
     ILogger<SubmissionGradingProcessor> logger)
 {
@@ -90,6 +92,8 @@ public sealed class SubmissionGradingProcessor(
             submission.Score,
             submission.Feedback ?? string.Empty,
             gradedAt);
+
+        await gradedEventPublisher.PublishSubmissionGradedAsync(gradedEvent, cancellationToken);
 
         return new GradingProcessResult(GradingProcessOutcome.Graded, gradedEvent);
     }

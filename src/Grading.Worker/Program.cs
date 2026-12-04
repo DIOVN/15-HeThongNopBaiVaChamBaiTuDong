@@ -1,5 +1,6 @@
 using Grading.Worker;
 using Grading.Worker.Grading;
+using Grading.Worker.Messaging;
 using Shared.Contracts.Messaging;
 using Shared.Data;
 
@@ -12,6 +13,7 @@ builder.Services.Configure<GradingOptions>(
 
 builder.Services.AddSharedData(builder.Configuration);
 builder.Services.AddSingleton<IGradingEngine, SimulatedGradingEngine>();
+builder.Services.AddSingleton<IGradedEventPublisher, RabbitMqGradedEventPublisher>();
 builder.Services.AddScoped<SubmissionGradingProcessor>();
 builder.Services.AddHostedService<Worker>();
 
